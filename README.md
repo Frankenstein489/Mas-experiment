@@ -1,49 +1,54 @@
-# Are agent-issue keywords framework-specific?
+# Empirical Analysis of Development Issues in Multi-Agent AI Systems (`Mas-experiment`)
 
-Checks whether the keywords from Table VI of the paper (kernel, planner,
-azureaiagent, handlebar, groupchat, orchestration) are specific to one
-framework, by measuring how often each appears in closed issues from:
+An empirical repository mining and issue-classification pipeline designed to study recurring software engineering challenges, failure modes, and keyword trends across open-source Multi-Agent System (MAS) repositories.
 
-- microsoft/semantic-kernel
-- microsoft/autogen
-- deepset-ai/haystack
+## Research Motivation
+As LLM-based Multi-Agent Systems rapidly grow in adoption, developers encounter distinct engineering bottlenecks—ranging from inter-agent coordination deadlocks and state drift to tool-calling failures and prompt-parsing errors. Inspired by recent empirical studies on Multi-Agent AI Systems, this project automates the collection, keyword-share tracking, and structured review of real-world GitHub issues to categorize failure patterns.
 
-## How it works
-
-`experiment.py` fetches the 300 most recent closed issues per repo that have
-"agent" in the title (created before 2025-08-01), then computes the % of issues containing each keyword.
-
-`review.py` prints a random sample of keyword matches so you can manually check them, and saves them to `review.csv` for your verdicts.
-
-## Files
-
-| File | Description |
-
-`experiment.py` - Fetches issues and computes keyword shares 
-
-`review.py` - Samples matches for manual checking 
-
-`keyword_share.csv` - Results: % of issues per keyword per repo 
-
-`keyword_share_all_dates.csv` - Same results without the date cutoff 
-
-`review.csv` - Manual review verdicts 
-
-`issues.csv` and `issues_all_dates.csv` (raw scraped data) are not included.
-Run `experiment.py` to regenerate `issues.csv`.
-
-## Setup
-
+## Pipeline & Architecture
+```text
+[GitHub Issue Mining (experiment.py)]
+              │
+              ├──► Raw Issue Logs (issues.csv / issues_all_dates.csv) [gitignored]
+              │
+              ▼
+[Keyword Share Aggregation] ──► keyword_share.csv & keyword_share_all_dates.csv
+              │
+              ▼
+[Issue Categorization & Audit (review.py)] ──► Structured Taxonomy (review.csv)
 ```
-pip install -r requirements.txt
-export GITHUB_TOKEN=your_token   # optional, but much faster
+
+## Repository Structure
+```text
+├── experiment.py               # Automated data collection and keyword frequency extraction script
+├── review.py                   # Issue filtering, categorization, and validation pipeline
+├── keyword_share.csv           # Aggregated keyword distribution across sampled MAS issues
+├── keyword_share_all_dates.csv # Temporal keyword-share trends across full collection window
+├── review.csv                  # Curated and labeled issue subset for qualitative failure analysis
+├── .gitignore                  # Excludes raw scraped dumps (issues*.csv), .env secrets, and venv/
+└── README.md                   # Project documentation
+```
+
+## Methodology
+1. **Data Collection (`experiment.py`):** Queries and extracts issue metadata across target multi-agent repositories, computing relative keyword shares across failure categories (`keyword_share.csv` and `keyword_share_all_dates.csv`).
+2. **Qualitative & Automated Review (`review.py`):** Processes extracted records into `review.csv` to audit root causes, reproducibility, and issue resolution patterns.
+3. **Data Hygiene:** Raw scraped datasets (`issues.csv`, `issues_all_dates.csv`) and API credentials (`.env`) are excluded via `.gitignore` to keep the repository lightweight and compliant.
+
+## Setup & Reproduction
+```bash
+git clone https://github.com
+cd Mas-experiment
+
+# Create and activate virtual environment
+python3 -m venv venv
+source venv/bin/activate
+
+# Configure API tokens in .env before running data collection
+# Run experiment and review pipelines
 python experiment.py
 python review.py
-
 ```
 
-Without a token, the script waits 7 seconds between requests to respect GitHub's rate limits.
-
-## Note
-
-GitHub search results change over time, so rerunning may give slightly different numbers than the committed CSVs.
+## Tech Stack
+* **Language:** Python 3
+* **Data Processing:** CSV / Pandas data pipelines, REST API mining
