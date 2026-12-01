@@ -1,0 +1,11 @@
+# raw scraped data
+issues.csv
+issues_all_dates.csv
+
+# secrets
+.env
+
+# python
+__pycache__/
+*.pyc
+venv/
