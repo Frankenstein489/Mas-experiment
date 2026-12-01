@@ -19,7 +19,8 @@ framework, by measuring how often each appears in closed issues from:
 
 | File | Description |
 
-| `experiment.py` | Fetches issues and computes keyword shares | /n
+| `experiment.py` | Fetches issues and computes keyword shares |
+
 | `review.py` | Samples matches for manual checking |
 | `keyword_share.csv` | Results: % of issues per keyword per repo |
 | `keyword_share_all_dates.csv` | Same results without the date cutoff |
